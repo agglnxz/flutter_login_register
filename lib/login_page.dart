@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:project_login_register/register_page.dart';
 import 'package:project_login_register/home_page.dart';
 import 'package:project_login_register/data/user_data.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -16,13 +17,20 @@ class _LoginPageState extends State<LoginPage> {
   final _passwordController = TextEditingController();
   bool _isPasswordVisible = false;
 
-  void _login() {
+  void _login() async {
     if (_formKey.currentState!.validate()) {
       String email = _emailController.text;
       String password = _passwordController.text;
 
       if (userData.containsKey(email) &&
           userData[email]!['password'] == password) {
+        // Simpan status login di SharedPreferences
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('isLoggedIn', true);
+        await prefs.setString('fullName', userData[email]!['fullName']!);
+      
+      if(!mounted) return;
+      
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
